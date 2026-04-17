@@ -1,0 +1,37 @@
+name: arxiv-daily
+
+on:
+  schedule:
+    # 每天 UTC 01:00 运行, 对应北京时间 09:00
+    # 如需修改时间, 调整 cron 表达式: https://crontab.guru
+    - cron: '0 1 * * *'
+  # 允许手动触发, 方便调试
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run arxiv-daily
+        env:
+          KEYWORDS: ${{ secrets.KEYWORDS }}
+          MAX_PER_KEYWORD: ${{ vars.MAX_PER_KEYWORD || '5' }}
+          DAYS_BACK: ${{ vars.DAYS_BACK || '1' }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: python main.py
